@@ -1,0 +1,11 @@
+tests/test_plugin_join.py::test_plugin_join_refused_message
+tests/test_plugin_msg91.py::test_plugin_msg91_refused_message
+tests/test_plugin_qq.py::test_plugin_qq_refused_message
+tests/test_plugin_qq.py::test_plugin_qq_refused_warning
+tests/test_plugin_signalgrid.py::test_plugin_signalgrid_refused_message
+tests/test_plugin_signalgrid.py::test_plugin_signalgrid_refused_warning
+tests/test_plugin_sms_manager.py::test_plugin_smsmgr_refused_batch
+tests/test_plugin_sms_manager.py::test_plugin_smsmgr_refused_message
+tests/test_plugin_sms_manager.py::test_plugin_smsmgr_refused_warning
+tests/test_plugin_stackfield.py::test_plugin_stackfield_refused_message
+tests/test_plugin_stackfield.py::test_plugin_stackfield_refused_warning

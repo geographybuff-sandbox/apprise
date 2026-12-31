@@ -1,0 +1,57 @@
+name: refused messages, master and branch
+on:
+  push:
+    branches: [ci/refused-messages-local-parts]
+permissions:
+  contents: read
+env:
+  BASE: 0760dedb6e9a67bebf52f1ee46a31d9e803b227e
+  BRANCH: 8e6950f6faa111059589b76ec48d42263dd496e1
+jobs:
+  tests:
+    name: six test files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with: { path: tools, fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Check out both commits
+        run: |
+          git -C tools worktree add -q --detach "$PWD/base" $BASE
+          git -C tools worktree add -q --detach "$PWD/branch" $BRANCH
+          for d in base branch; do echo "$d $(git -C $d rev-parse HEAD)"; done
+          [ "$(git -C base rev-parse HEAD)" = $BASE ] && [ "$(git -C branch rev-parse HEAD)" = $BRANCH ]
+          . /etc/os-release; echo "OS $PRETTY_NAME, $(uname -rm)"; python --version
+      - name: Install the dependencies (not apprise itself)
+        run: |
+          python -m pip install -q "./branch[dev,all-plugins]"
+          python -m pip uninstall -q -y apprise
+      - name: Six test files on master and on the branch
+        run: bash tools/.github/local-parts/run_tests.sh "$PWD/base" "$PWD/branch"
+  live:
+    name: one live request per service
+    needs: tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with: { path: tools, fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Check out both commits
+        run: |
+          git -C tools worktree add -q --detach "$PWD/base" $BASE
+          git -C tools worktree add -q --detach "$PWD/branch" $BRANCH
+          for d in base branch; do echo "$d $(git -C $d rev-parse HEAD)"; done
+          [ "$(git -C base rev-parse HEAD)" = $BASE ] && [ "$(git -C branch rev-parse HEAD)" = $BRANCH ]
+          . /etc/os-release; echo "OS $PRETTY_NAME, $(uname -rm)"; python --version
+      - name: Install the dependencies (not apprise itself)
+        run: |
+          python -m pip install -q "./branch[dev,all-plugins]"
+          python -m pip uninstall -q -y apprise
+      - name: Branch, live, expected exit code 1
+        run: cd branch && PYTHONPATH=$PWD python ../tools/.github/local-parts/live.py capture ../replies.json 1
+      - name: Master, the same replies replayed, expected exit code 0
+        run: cd base && PYTHONPATH=$PWD python ../tools/.github/local-parts/live.py replay ../replies.json 0
